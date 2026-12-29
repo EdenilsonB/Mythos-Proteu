@@ -1,0 +1,26 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.rsuser
+TestResults/
+
+# Versão publicada pelo scripts/criar-atalho.ps1 (o atalho da área de trabalho aponta para ela)
+publish/
+
+# Zips para distribuir, do scripts/gerar-zip.ps1
+dist/
+
+*.log
+
+# Editores e sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Ferramentas de imagem que preparam o avatar (arte/); o programa não depende delas
+.venv/

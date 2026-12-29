@@ -1,0 +1,176 @@
+<Window x:Class="Mythos.Proteu.App.Views.PrincipalWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Mythos.Proteu.App.Views"
+        xmlns:vm="clr-namespace:Mythos.Proteu.App.ViewModels"
+        mc:Ignorable="d" d:DataContext="{d:DesignInstance Type=vm:PrincipalViewModel}"
+        Style="{StaticResource Janela}" Title="Mythos Proteu" Width="560" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="20">
+    <!-- 16:9, como a câmera. -->
+    <Border BorderBrush="{StaticResource Pincel.Borda}" BorderThickness="1">
+      <Viewbox Stretch="Uniform">
+        <Image Source="{Binding Previa}" Width="1280" Height="720" AutomationProperties.Name="Prévia da câmera"/>
+      </Viewbox>
+    </Border>
+
+    <DockPanel Margin="0,16,0,0">
+      <Button DockPanel.Dock="Right" Style="{StaticResource BotaoPrimario}" Content="{Binding TextoBotao}" MinWidth="140"
+              Command="{Binding AlternarCameraCommand}"/>
+      <Ellipse Width="10" Height="10" Margin="0,1,8,0">
+        <Ellipse.Style>
+          <Style TargetType="Ellipse">
+            <Setter Property="Fill" Value="{StaticResource Pincel.Neutro}"/>
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding Estado}" Value="Ligada">
+                <Setter Property="Fill" Value="{StaticResource Pincel.Sucesso}"/>
+              </DataTrigger>
+              <DataTrigger Binding="{Binding Estado}" Value="EmUso">
+                <Setter Property="Fill" Value="{StaticResource Pincel.Destaque}"/>
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </Ellipse.Style>
+      </Ellipse>
+      <TextBlock Text="{Binding TextoEstado}" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"
+                 AutomationProperties.LiveSetting="Polite"/>
+    </DockPanel>
+    <ContentControl Content="{Binding Aviso}" Style="{StaticResource TextoAviso}" Margin="0,10,0,0"/>
+
+    <Border Style="{StaticResource Cartao}" Margin="0,16,0,0"
+            Visibility="{Binding PrecisaInstalar, Converter={StaticResource Conv.Visivel}}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="{Binding TextoInstalar}" VerticalAlignment="Center"
+                Margin="16,0,0,0" Command="{Binding InstalarCommand}"/>
+        <TextBlock Text="{Binding TextoComponente}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+      </DockPanel>
+    </Border>
+
+    <Border Style="{StaticResource Cartao}" Margin="0,16,0,0">
+      <StackPanel>
+        <StackPanel Orientation="Horizontal">
+          <RadioButton Content="Avatar" IsChecked="{Binding ModoAvatar}" Margin="0,0,20,0"/>
+          <RadioButton Content="Imagem parada" IsChecked="{Binding ModoImagem}"/>
+        </StackPanel>
+
+        <StackPanel Visibility="{Binding ModoAvatar, Converter={StaticResource Conv.Visivel}}" Margin="0,14,0,0">
+          <StackPanel DataContext="{Binding Avatares}" Margin="0,0,0,14">
+            <TextBlock Text="Avatar" Style="{StaticResource TextoRotuloCampo}"/>
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource Botao}" Content="Importar..." FontSize="12" Padding="10,4" Margin="8,0,0,0"
+                        ToolTip="Adicionar um avatar de um arquivo .proteu" AutomationProperties.Name="Importar um avatar"
+                        Command="{Binding ImportarCommand}"/>
+                <Button Style="{StaticResource Botao}" Content="Exportar..." FontSize="12" Padding="10,4" Margin="6,0,0,0"
+                        ToolTip="Gravar o avatar escolhido num arquivo" AutomationProperties.Name="Exportar o avatar"
+                        Command="{Binding ExportarCommand}"/>
+                <Button Style="{StaticResource Botao}" Content="Remover" FontSize="12" Padding="10,4" Margin="6,0,0,0"
+                        ToolTip="Remover o avatar escolhido, que foi importado" AutomationProperties.Name="Remover o avatar"
+                        Command="{Binding RemoverCommand}"
+                        Visibility="{Binding PodeRemover, Converter={StaticResource Conv.Visivel}}"/>
+              </StackPanel>
+              <ComboBox ItemsSource="{Binding Disponiveis}" SelectedItem="{Binding Escolhido}" Padding="6,2,30,2" MaxDropDownHeight="270"
+                        ItemTemplate="{StaticResource ItemAvatar}" ItemContainerStyle="{StaticResource OpcaoAvatar}"
+                        TextSearch.TextPath="Nome" PreviewMouseWheel="AoGirarRodaNoAvatar" ToolTip="{Binding Escolhido.Nome}"
+                        AutomationProperties.Name="Avatar"/>
+            </DockPanel>
+            <ContentControl Content="{Binding Aviso}" Style="{StaticResource TextoAviso}" Margin="0,8,0,0"/>
+          </StackPanel>
+          <TextBlock Text="Microfone" Style="{StaticResource TextoRotuloCampo}"/>
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="{Binding TextoBoca}" MinWidth="120"
+                    Margin="8,0,0,0" Command="{Binding AlternarBocaCommand}"/>
+            <ComboBox ItemsSource="{Binding Microfones}" SelectedItem="{Binding MicrofoneEscolhido}" DisplayMemberPath="Nome"
+                      DropDownOpened="AoAbrirMicrofones" AutomationProperties.Name="Microfone"/>
+          </DockPanel>
+          <ContentControl Content="{Binding AvisoMicrofone}" Style="{StaticResource TextoAviso}" Margin="0,8,0,0"/>
+          <Grid Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="20"/>
+              <ColumnDefinition Width="*"/>
+              <ColumnDefinition Width="20"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="Sensibilidade" Style="{StaticResource TextoRotuloCampo}"/>
+              <!-- Só guarda quando o usuário para de arrastar. -->
+              <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding Sensibilidade, Delay=150}"
+                      AutomationProperties.Name="Sensibilidade"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" ToolTip="A boca abre quando o volume passa do risco.">
+              <TextBlock Text="Volume" Style="{StaticResource TextoRotuloCampo}"/>
+              <local:MedidorVolume Height="20" Valor="{Binding Volume}"/>
+            </StackPanel>
+            <StackPanel Grid.Column="4" ToolTip="Quanto a cabeça e o cabelo se mexem. No zero, ficam parados.">
+              <TextBlock Text="Movimento" Style="{StaticResource TextoRotuloCampo}"/>
+              <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding Movimento, Delay=150}"
+                      AutomationProperties.Name="Movimento"/>
+            </StackPanel>
+          </Grid>
+        </StackPanel>
+
+        <DockPanel Visibility="{Binding ModoImagem, Converter={StaticResource Conv.Visivel}}" Margin="0,14,0,0">
+          <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Escolher imagem..."
+                  Command="{Binding EscolherImagemCommand}"/>
+          <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Usar o desenho padrão" Margin="0,0,8,0"
+                  Command="{Binding UsarDesenhoPadraoCommand}"
+                  Visibility="{Binding TemImagem, Converter={StaticResource Conv.Visivel}}"/>
+          <TextBlock Text="{Binding NomeImagem}" ToolTip="{Binding NomeImagem}" FontSize="13" TextTrimming="CharacterEllipsis"
+                     VerticalAlignment="Center" Margin="0,0,12,0"/>
+        </DockPanel>
+        <ContentControl Content="{Binding AvisoImagem}" Style="{StaticResource TextoAviso}" Margin="0,8,0,0"/>
+        <StackPanel Visibility="{Binding MostraCor, Converter={StaticResource Conv.Visivel}}" Margin="0,14,0,0">
+          <TextBlock Text="{Binding TextoCor}" Style="{StaticResource TextoRotuloCampo}"/>
+          <ListBox ItemsSource="{Binding Cores}" SelectedItem="{Binding CorEscolhida}" Background="Transparent" BorderThickness="0"
+                   Padding="0" ItemContainerStyle="{StaticResource AmostraCor}" AutomationProperties.Name="{Binding TextoCor}">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal"/>
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+          </ListBox>
+        </StackPanel>
+
+        <StackPanel DataContext="{Binding Fundos}" Margin="0,8,0,0"
+                    Visibility="{Binding DataContext.ModoAvatar, RelativeSource={RelativeSource AncestorType=Window},
+                                 Converter={StaticResource Conv.Visivel}}">
+          <DockPanel>
+            <Button DockPanel.Dock="Left" Style="{StaticResource Botao}" Content="+" Width="48" Height="30" Padding="0"
+                    Margin="0,0,4,0" VerticalAlignment="Top" ToolTip="Adicionar uma imagem de fundo"
+                    AutomationProperties.Name="Adicionar uma imagem de fundo" Command="{Binding AdicionarCommand}"/>
+            <ListBox ItemsSource="{Binding Guardados}" SelectedItem="{Binding Escolhido}" Background="Transparent"
+                     BorderThickness="0" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     AutomationProperties.Name="Imagens de fundo">
+              <ListBox.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel/>
+                </ItemsPanelTemplate>
+              </ListBox.ItemsPanel>
+              <ListBox.ItemContainerStyle>
+                <Style TargetType="ListBoxItem" BasedOn="{StaticResource AmostraImagem}">
+                  <EventSetter Event="PreviewMouseRightButtonDown" Handler="AoApertarBotaoDireito"/>
+                </Style>
+              </ListBox.ItemContainerStyle>
+            </ListBox>
+          </DockPanel>
+          <ContentControl Content="{Binding Aviso}" Style="{StaticResource TextoAviso}" Margin="0,4,0,0"/>
+          <DockPanel Visibility="{Binding TemEscolhido, Converter={StaticResource Conv.Visivel}}" Margin="0,2,0,0">
+            <TextBlock Text="Desfoque" Style="{StaticResource TextoRotuloCampo}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+            <!-- Só refaz e guarda quando o usuário para de arrastar. -->
+            <Slider Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" Value="{Binding Desfoque, Delay=150}"
+                    AutomationProperties.Name="Desfoque do fundo"/>
+          </DockPanel>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <DockPanel Margin="0,14,0,0" Visibility="{Binding PodeRemover, Converter={StaticResource Conv.Visivel}}">
+      <Button DockPanel.Dock="Right" Style="{StaticResource Botao}" Content="Remover" FontSize="12" Padding="10,4"
+              Command="{Binding RemoverCommand}"/>
+      <TextBlock Text="Componente da câmera no Windows" Style="{StaticResource TextoSecundario}" VerticalAlignment="Center"/>
+    </DockPanel>
+  </StackPanel>
+</Window>

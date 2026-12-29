@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- O componente que o serviço de câmera do Windows carrega. Só repassa os quadros que o programa desenha. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableComHosting>true</EnableComHosting>
+    <AssemblyTitle>Mythos Proteu - câmera</AssemblyTitle>
+    <!-- Mude sempre que o componente mudar: cada versão é instalada na própria pasta, e a antiga pode estar em uso. -->
+    <Version>1.0.0</Version>
+    <!-- O mesmo código gera sempre os mesmos arquivos, em Debug e em Release: é como o programa confere o que está instalado. -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/camera</PathMap>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- Senão, ao publicar para fora, o .NET exigido muda conforme a máquina que compila. -->
+    <TargetLatestRuntimePatch>false</TargetLatestRuntimePatch>
+    <DebugType>none</DebugType>
+    <Optimize>true</Optimize>
+    <DefineConstants>TRACE</DefineConstants>
+    <GenerateAssemblyConfigurationAttribute>false</GenerateAssemblyConfigurationAttribute>
+    <!-- Nada de extras dentro do serviço do Windows. -->
+    <EventSourceSupport>false</EventSourceSupport>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <MetadataUpdaterSupport>false</MetadataUpdaterSupport>
+    <StartupHookSupport>false</StartupHookSupport>
+    <GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
+  </PropertyGroup>
+
+</Project>

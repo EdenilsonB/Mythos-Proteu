@@ -1,0 +1,47 @@
+﻿MYTHOS PROTEU {versao}
+
+Uma câmera virtual: na reunião, em vez de você, aparece um avatar que mexe a
+boca quando você fala, ou uma imagem parada.
+Precisa de Windows 11 de 64 bits e do .NET 11 (passo 1).
+
+
+INSTALAR
+
+1. Instale o ".NET Desktop Runtime 11", versão Windows x64, da Microsoft:
+   https://dotnet.microsoft.com/download/dotnet/11.0
+   É uma vez só. Outra versão, ou a x86, não serve.
+2. Extraia o zip inteiro para uma pasta fixa, por exemplo C:\Programas.
+   Não abra o programa de dentro do zip.
+3. Entre na pasta "Mythos Proteu" e abra Mythos.Proteu.exe.
+   O Windows pode avisar que protegeu o computador, porque o programa não tem
+   assinatura digital. Se você recebeu o zip de alguém em quem confia, clique em
+   "Mais informações" e depois em "Executar assim mesmo".
+4. No Proteu, clique em "Instalar". O Windows pede a autorização de
+   administrador, uma vez, para registrar a câmera.
+
+
+USAR
+
+1. Escolha "Avatar" ou "Imagem parada" e clique em "Ligar câmera".
+2. No programa da reunião, escolha a câmera "Mythos Proteu". Se ela não
+   aparecer, feche e abra o programa da reunião.
+3. Se a boca não mexer, ou mexer com o barulho da sala, ajuste a
+   "Sensibilidade".
+4. Fechar a janela do Proteu desliga a câmera.
+
+
+MICROFONE
+
+O Proteu só mede o volume e o tom da voz, no seu computador, para mexer a boca.
+Ele não reconhece palavras, e nada é gravado nem enviado.
+O som da reunião continua saindo do seu microfone normal.
+
+
+ATUALIZAR E REMOVER
+
+- Para atualizar: feche o Proteu e troque o Mythos.Proteu.exe pelo novo. Se
+  aparecer o botão "Atualizar", clique nele.
+- Para remover: no Proteu, clique em "Remover", que tira a câmera do Windows.
+  Depois feche o programa e apague a pasta dele.
+- Suas escolhas e os fundos ficam em %APPDATA%\Mythos\Proteu. Apague essa pasta
+  também, se não for usar mais.

@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Mythos.Proteu.Camera\Mythos.Proteu.Camera.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+  </ItemGroup>
+
+  <!-- Os avatares, gerados pelos programas de arte\. Cada pasta é um. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Avatar\Camadas\**\*.png;Avatar\Camadas\**\camadas.json" WithCulture="false"
+                      LogicalName="Avatar/$([System.String]::Copy('%(RecursiveDir)').Replace('\', '/'))%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <AssemblyName>Mythos.Proteu</AssemblyName>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <PlatformTarget>x64</PlatformTarget>
+    <UseWPF>true</UseWPF>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AssemblyTitle>Mythos Proteu</AssemblyTitle>
+    <Version>1.0.0</Version>
+    <ApplicationIcon>..\scripts\proteu.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>Mythos.Proteu.App.Inicio</StartupObject>
+    <!-- O mesmo executável instala o componente como administrador: nenhum código de fora entra pelo DOTNET_STARTUP_HOOKS. -->
+    <StartupHookSupport>false</StartupHookSupport>
+    <GenerateRuntimeConfigDevFile>false</GenerateRuntimeConfigDevFile>
+  </PropertyGroup>
+
+  <!-- Os arquivos do componente vão dentro do programa: a instalação grava o que está aqui, e não arquivos soltos. -->
+  <Target Name="EmbutirComponente" AfterTargets="ResolveProjectReferences" BeforeTargets="AssignTargetPaths">
+    <MSBuild Projects="..\Mythos.Proteu.Camera\Mythos.Proteu.Camera.csproj" Targets="GetTargetPath"
+             RemoveProperties="RuntimeIdentifier;SelfContained;PublishSingleFile">
+      <Output TaskParameter="TargetOutputs" ItemName="DllComponente" />
+    </MSBuild>
+    <PropertyGroup>
+      <BaseComponente>@(DllComponente->'%(RootDir)%(Directory)%(Filename)')</BaseComponente>
+    </PropertyGroup>
+    <ItemGroup>
+      <ArquivoComponente Include="$(BaseComponente).comhost.dll;$(BaseComponente).dll;$(BaseComponente).deps.json;$(BaseComponente).runtimeconfig.json" />
+      <EmbeddedResource Include="@(ArquivoComponente)" LogicalName="Componente/%(Filename)%(Extension)" WithCulture="false"
+                        Type="Non-Resx" />
+    </ItemGroup>
+  </Target>
+
+</Project>
