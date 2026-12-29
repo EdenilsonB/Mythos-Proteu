@@ -79,22 +79,56 @@ public sealed class AvataresService(string pastaDados, ColecaoAvatares embutidos
     /// <summary>
     /// Substitui o importado que tiver o nome.
     /// </summary>
+    /// <param name="substituir">False se não deveria haver um: então, se houver, falha.</param>
     /// <exception cref="AvatarInvalidoException">O Windows não deixou; o que havia continua.</exception>
-    public void Guardar(PacoteAvatar pacote, string nome)
+    public void Guardar(PacoteAvatar pacote, string nome, bool substituir = true)
     {
         string caminho = Caminho(nome);
 
         lock (_acesso)
         {
-            Gravar(pacote, nome, caminho, "Não foi possível guardar o avatar na pasta do Proteu.");
+            Gravar(pacote, nome, caminho, "Não foi possível guardar o avatar na pasta do Proteu.", substituir);
         }
     }
 
+    /// <summary>
+    /// Só o importado, e só o nome do arquivo, que é o que vale. Não substitui outro.
+    /// </summary>
+    /// <returns>False se o Windows não deixou ou se o nome já é de outro: nada muda.</returns>
+    public bool Renomear(string nome, string novo)
+    {
+        string origem = Caminho(nome), destino = Caminho(novo);
+
+        if (EhEmbutido(novo))
+        {
+            return false;
+        }
+
+        try
+        {
+            lock (_acesso)
+            {
+                File.Move(origem, destino);
+            }
+
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
+    /// O nome do arquivo passa a ser o do avatar dentro dele. O daqui não muda.
+    /// </summary>
     /// <exception cref="AvatarInvalidoException"/>
     public void Exportar(string nome, string destino)
     {
-        PacoteAvatar pacote = EhEmbutido(nome) ? PacoteAvatar.Juntar(nome, arquivo => embutidos.Abrir(nome, arquivo)) : Ler(nome);
-        Gravar(pacote, nome, destino, "Não foi possível gravar o arquivo nesse lugar.");
+        string arquivo = Path.GetFileName(destino);
+        string semExtensao = arquivo.EndsWith(PacoteAvatar.Extensao, StringComparison.OrdinalIgnoreCase) ? arquivo[..^PacoteAvatar.Extensao.Length] : arquivo;
+        PacoteAvatar pacote = EhEmbutido(nome) ? PacoteAvatar.Juntar(nome, camada => embutidos.Abrir(nome, camada)) : Ler(nome);
+        Gravar(pacote, PacoteAvatar.LimparNome(semExtensao, nome), destino, "Não foi possível gravar o arquivo nesse lugar.");
     }
 
     /// <returns>False se o Windows não deixou.</returns>
@@ -129,7 +163,10 @@ public sealed class AvataresService(string pastaDados, ColecaoAvatares embutidos
         }
     }
 
-    private bool EhEmbutido(string nome) => embutidos.Nomes.Contains(nome, StringComparer.OrdinalIgnoreCase);
+    /// <summary>
+    /// Sem diferença de maiúsculas.
+    /// </summary>
+    public bool EhEmbutido(string nome) => embutidos.Nomes.Contains(nome, StringComparer.OrdinalIgnoreCase);
 
     // Nunca sai da pasta dos avatares.
     private string Caminho(string nome)
@@ -141,7 +178,7 @@ public sealed class AvataresService(string pastaDados, ColecaoAvatares embutidos
     /// <summary>
     /// Grava ao lado e troca: uma queda no meio não deixa um arquivo pela metade.
     /// </summary>
-    private static void Gravar(PacoteAvatar pacote, string nome, string destino, string falha)
+    private static void Gravar(PacoteAvatar pacote, string nome, string destino, string falha, bool substituir = true)
     {
         string novo = Path.Combine(Path.GetDirectoryName(destino)!, Path.GetRandomFileName() + ".novo");
 
@@ -155,7 +192,7 @@ public sealed class AvataresService(string pastaDados, ColecaoAvatares embutidos
                 saida.Flush(flushToDisk: true);
             }
 
-            File.Move(novo, destino, overwrite: true);
+            File.Move(novo, destino, substituir);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {

@@ -115,6 +115,7 @@ public sealed partial class PrincipalViewModel : ObservableObject
         _configuracao = configuracoes.Ler();
         Avatares = new AvataresViewModel(avatares, dialogos, _configuracao.AvatarEscolhido);
         Avatares.Alterado += MudarAvatar;
+        Avatares.Renomeado += GuardarAvatar;
         Avatares.Preparado += AplicarAvatar;
         Fundos = new FundosViewModel(fundos, dialogos, _configuracao.ImagemFundo, _configuracao.Desfoque, Cor);
         Fundos.Alterado += MudarFundo;
@@ -382,12 +383,17 @@ public sealed partial class PrincipalViewModel : ObservableObject
 
     private void MudarAvatar()
     {
-        Guardar(_configuracao with { AvatarEscolhido = Avatares.Escolhido.Nome });
+        GuardarAvatar();
 
         if (ModoAvatar)
         {
             Avatares.Preparar();
         }
+    }
+
+    private void GuardarAvatar()
+    {
+        Guardar(_configuracao with { AvatarEscolhido = Avatares.Escolhido.Nome });
     }
 
     /// <summary>

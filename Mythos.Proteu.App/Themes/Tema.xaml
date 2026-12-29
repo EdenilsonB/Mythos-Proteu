@@ -128,6 +128,35 @@
     </Style.Triggers>
   </Style>
 
+  <Style TargetType="TextBox">
+    <Setter Property="Foreground" Value="{StaticResource Pincel.Texto}"/>
+    <Setter Property="Background" Value="{StaticResource Pincel.FundoCampo}"/>
+    <Setter Property="BorderBrush" Value="{StaticResource Pincel.BordaBotao}"/>
+    <Setter Property="CaretBrush" Value="{StaticResource Pincel.Texto}"/>
+    <Setter Property="SelectionBrush" Value="{StaticResource Pincel.Destaque}"/>
+    <Setter Property="Padding" Value="7,7"/>
+    <Setter Property="FontSize" Value="13"/>
+    <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="Borda" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="1" CornerRadius="8">
+            <ScrollViewer x:Name="PART_ContentHost"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Borda" Property="BorderBrush" Value="{StaticResource Pincel.BordaHover}"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Borda" Property="BorderBrush" Value="{StaticResource Pincel.Destaque}"/>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <!-- Partes invisíveis dos lados do controle deslizante e da barra de rolagem. -->
   <Style x:Key="RepeticaoRolagem" TargetType="RepeatButton">
     <Setter Property="Focusable" Value="False"/>

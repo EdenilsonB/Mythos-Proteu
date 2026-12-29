@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Threading;
 using Mythos.Proteu.App.Avatar;
@@ -114,6 +115,14 @@ public partial class PrincipalWindow : Window
     private void AoGirarRodaNoAvatar(object sender, MouseWheelEventArgs e)
     {
         e.Handled = sender is ComboBox { IsDropDownOpen: false };
+    }
+
+    private void AoAbrirOpcoes(object sender, RoutedEventArgs e)
+    {
+        Button botao = (Button)sender;
+        botao.ContextMenu.PlacementTarget = botao;
+        botao.ContextMenu.Placement = PlacementMode.Bottom;
+        botao.ContextMenu.IsOpen = true;
     }
 
     // Abrir o menu de um fundo não o escolhe: a câmera pode estar ligada.

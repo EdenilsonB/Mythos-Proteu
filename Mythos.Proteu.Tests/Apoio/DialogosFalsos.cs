@@ -14,6 +14,13 @@ internal sealed class DialogosFalsos : IDialogos
 
     public string? NomeSugerido { get; private set; }
 
+    /// <summary>
+    /// Os nomes digitados, um por vez, até um ser aceito. Sem mais nenhum, é como cancelar.
+    /// </summary>
+    public Queue<string> Digitados { get; } = [];
+
+    public List<string> Recusas { get; } = [];
+
     public int Perguntas { get; private set; }
 
     public string? EscolherImagem() => Imagem;
@@ -24,6 +31,21 @@ internal sealed class DialogosFalsos : IDialogos
     {
         NomeSugerido = nome;
         return Destino;
+    }
+
+    public string? PedirNome(string atual, Func<string, string?> recusar)
+    {
+        while (Digitados.TryDequeue(out string? nome))
+        {
+            if (recusar(nome) is not { } motivo)
+            {
+                return nome;
+            }
+
+            Recusas.Add(motivo);
+        }
+
+        return null;
     }
 
     public bool Confirmar(string titulo, string mensagem, string acao)

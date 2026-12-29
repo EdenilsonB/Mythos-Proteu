@@ -11,6 +11,7 @@ namespace Mythos.Proteu.Tests.Avatares;
 /// <summary>
 /// O arquivo pode vir de qualquer pessoa: cada recusa, com a mensagem.
 /// </summary>
+[Collection(nameof(Pesados))]
 public class PacoteAvatarTests
 {
     private readonly Dictionary<string, byte[]> _arquivos = AvataresTeste.Desenhar(Colors.Red, [2, 1, 1, 1]);

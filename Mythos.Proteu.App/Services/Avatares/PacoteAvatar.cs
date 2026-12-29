@@ -198,7 +198,8 @@ public sealed partial class PacoteAvatar
     /// <summary>
     /// Serve de nome de arquivo: só letras, números, espaço, hífen, sublinhado e parênteses.
     /// </summary>
-    public static string LimparNome(string nome)
+    /// <param name="reserva">Se não sobrar nada, ou só um nome que o Windows não aceita.</param>
+    public static string LimparNome(string nome, string reserva = "avatar")
     {
         try
         {
@@ -207,11 +208,21 @@ public sealed partial class PacoteAvatar
         catch (ArgumentException)
         {
             // Metade de um caractere não forma texto.
-            return "avatar";
+            return reserva;
         }
 
         string limpo = Encurtar(Espacos().Replace(Proibidos().Replace(nome, " "), " ").Trim(), NomeMaximo);
-        return limpo.Length == 0 || Reservados().IsMatch(limpo) ? "avatar" : limpo;
+        return limpo.Length == 0 || Reservados().IsMatch(limpo) ? reserva : limpo;
+    }
+
+    /// <returns>Por que um nome digitado não serve; null se servir como está.</returns>
+    public static string? RecusarNome(string nome)
+    {
+        return string.IsNullOrWhiteSpace(nome) ? "Digite um nome."
+            : nome.Length > NomeMaximo ? $"Use um nome de até {NomeMaximo} caracteres."
+            : Reservados().IsMatch(nome) ? "O Windows não aceita esse nome. Escolha outro."
+            : nome != LimparNome(nome) ? "Use só letras, números, espaços simples, hífen, sublinhado e parênteses."
+            : null;
     }
 
     /// <summary>

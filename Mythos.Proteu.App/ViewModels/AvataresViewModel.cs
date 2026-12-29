@@ -9,7 +9,7 @@ using Mythos.Proteu.App.Services.Sistema;
 namespace Mythos.Proteu.App.ViewModels;
 
 /// <summary>
-/// A escolha do avatar, e importar, exportar e remover. O desenho é preparado fora da thread da interface e não fica guardado aqui.
+/// A escolha do avatar, e importar, exportar, renomear e remover. O desenho é preparado fora da thread da interface e não fica guardado aqui.
 /// </summary>
 public sealed partial class AvataresViewModel : ObservableObject
 {
@@ -39,6 +39,11 @@ public sealed partial class AvataresViewModel : ObservableObject
     public event Action? Alterado;
 
     /// <summary>
+    /// O escolhido é o mesmo, com outro nome.
+    /// </summary>
+    public event Action? Renomeado;
+
+    /// <summary>
     /// O desenho do escolhido ficou pronto.
     /// </summary>
     public event Action<DesenhoAvatar>? Preparado;
@@ -63,7 +68,10 @@ public sealed partial class AvataresViewModel : ObservableObject
         }
     }
 
-    public bool PodeRemover => Escolhido.Importado;
+    /// <summary>
+    /// Renomear e remover: só os importados.
+    /// </summary>
+    public bool PodeMudar => Escolhido.Importado;
 
     private AvatarDisponivel Padrao => Disponiveis.First(avatar => avatar.Nome == ColecaoAvatares.Padrao);
 
@@ -86,7 +94,7 @@ public sealed partial class AvataresViewModel : ObservableObject
         {
             while (_pedido is { } atual)
             {
-                DesenhoAvatar? desenho = await Task.Run(() => Tentar(() => _avatares.Carregar(atual.Nome)));
+                DesenhoAvatar? desenho = await LerAsync(atual, _avatares.Carregar);
 
                 if (desenho is null)
                 {
@@ -145,7 +153,7 @@ public sealed partial class AvataresViewModel : ObservableObject
             }
 
             string nome = existente ?? _avatares.NomeLivre(pacote.Nome);
-            await Task.Run(() => _avatares.Guardar(pacote, nome));
+            await Task.Run(() => _avatares.Guardar(pacote, nome, substituir: existente is not null));
             Incluir(nome);
         }
         catch (AvatarInvalidoException e)
@@ -176,7 +184,39 @@ public sealed partial class AvataresViewModel : ObservableObject
         }
     }
 
-    [RelayCommand(CanExecute = nameof(PodeRemover))]
+    [RelayCommand(CanExecute = nameof(PodeMudar))]
+    private void Renomear()
+    {
+        AvatarDisponivel avatar = Escolhido;
+
+        // Com o diálogo aberto, um estragado pode sair da lista.
+        if (_dialogos.PedirNome(avatar.Nome, Recusar) is not { } nome || nome == avatar.Nome || !Disponiveis.Contains(avatar))
+        {
+            return;
+        }
+
+        Aviso = null;
+
+        if (!_avatares.Renomear(avatar.Nome, nome))
+        {
+            Aviso = "Não foi possível renomear o avatar. Tente de novo.";
+            return;
+        }
+
+        avatar.Nome = nome;
+        Disponiveis.Move(Disponiveis.IndexOf(avatar), Lugar(avatar));
+        Renomeado?.Invoke();
+
+        string? Recusar(string novo)
+        {
+            // Mudar só as maiúsculas do próprio nome pode.
+            return PacoteAvatar.RecusarNome(novo) ??
+                (!novo.Equals(avatar.Nome, StringComparison.OrdinalIgnoreCase) && (_avatares.EhEmbutido(novo) || _avatares.Existente(novo) is not null)
+                    ? "Já existe um avatar com esse nome. Escolha outro." : null);
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(PodeMudar))]
     private void Remover()
     {
         AvatarDisponivel avatar = Escolhido;
@@ -204,9 +244,7 @@ public sealed partial class AvataresViewModel : ObservableObject
     {
         AvatarDisponivel novo = new(nome, importado: true);
         AvatarDisponivel? antigo = Disponiveis.FirstOrDefault(avatar => avatar.Nome == nome);
-        int lugar = Disponiveis.TakeWhile(avatar => !avatar.Importado ||
-            StringComparer.CurrentCultureIgnoreCase.Compare(avatar.Nome, nome) < 0).Count();
-        Disponiveis.Insert(lugar, novo);
+        Disponiveis.Insert(Lugar(novo), novo);
         Escolhido = novo;
 
         if (antigo is not null)
@@ -215,6 +253,15 @@ public sealed partial class AvataresViewModel : ObservableObject
         }
 
         MostrarMiniaturas([novo]);
+    }
+
+    /// <summary>
+    /// Onde o importado fica entre os outros.
+    /// </summary>
+    private int Lugar(AvatarDisponivel importado)
+    {
+        return Disponiveis.Where(avatar => avatar != importado).TakeWhile(avatar => !avatar.Importado ||
+            StringComparer.CurrentCultureIgnoreCase.Compare(avatar.Nome, importado.Nome) < 0).Count();
     }
 
     /// <summary>
@@ -235,8 +282,24 @@ public sealed partial class AvataresViewModel : ObservableObject
     {
         _escolhido = avatar;
         OnPropertyChanged(nameof(Escolhido));
-        OnPropertyChanged(nameof(PodeRemover));
+        OnPropertyChanged(nameof(PodeMudar));
+        RenomearCommand.NotifyCanExecuteChanged();
         RemoverCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <returns>Null se não pôde ser lido. Se o nome mudou no meio, o arquivo só trocou de lugar: lê de novo.</returns>
+    private static async Task<T?> LerAsync<T>(AvatarDisponivel avatar, Func<string, T> ler) where T : class
+    {
+        while (true)
+        {
+            string nome = avatar.Nome;
+            T? lido = await Task.Run(() => Tentar(() => ler(nome)));
+
+            if (lido is not null || nome == avatar.Nome)
+            {
+                return lido;
+            }
+        }
     }
 
     private static T? Tentar<T>(Func<T> ler) where T : class
@@ -266,7 +329,7 @@ public sealed partial class AvataresViewModel : ObservableObject
     {
         foreach (AvatarDisponivel avatar in avatares)
         {
-            BitmapSource? miniatura = await Task.Run(() => Tentar(() => _avatares.Miniatura(avatar.Nome)));
+            BitmapSource? miniatura = await LerAsync(avatar, _avatares.Miniatura);
 
             if (miniatura is null)
             {

@@ -15,7 +15,11 @@ public sealed partial class AvatarDisponivel(string nome, bool importado) : Obse
     [ObservableProperty]
     private BitmapSource? _miniatura;
 
-    public string Nome { get; } = nome;
+    /// <summary>
+    /// Só o de um importado muda.
+    /// </summary>
+    [ObservableProperty]
+    private string _nome = nome;
 
     public bool Importado { get; } = importado;
 }

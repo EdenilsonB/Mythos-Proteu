@@ -6,6 +6,7 @@ using Mythos.Proteu.Tests.Apoio;
 
 namespace Mythos.Proteu.Tests.Avatares;
 
+[Collection(nameof(Pesados))]
 public sealed class AvataresServiceTests : IDisposable
 {
     private readonly PastaTeste _pasta = new();
@@ -34,11 +35,11 @@ public sealed class AvataresServiceTests : IDisposable
         string um = _pasta.Em("um.proteu"), dois = _pasta.Em("dois.proteu");
         _servico.Exportar(ColecaoAvatares.Padrao, um);
         PacoteAvatar primeiro = PacoteAvatar.Ler(um);
-        Assert.Equal(ColecaoAvatares.Padrao, primeiro.Nome);
+        Assert.Equal("um", primeiro.Nome);
         _servico.Guardar(primeiro, "ana");
         _servico.Exportar("ana", dois);
         PacoteAvatar segundo = PacoteAvatar.Ler(dois);
-        Assert.Equal("ana", segundo.Nome);
+        Assert.Equal("dois", segundo.Nome);
 
         foreach ((string nome, byte[] dados) in AvataresTeste.Desenhar(Colors.Red, [2, 1, 3, 1]))
         {
@@ -61,8 +62,8 @@ public sealed class AvataresServiceTests : IDisposable
 
         Assert.All(servico.Embutidos, nome =>
         {
-            servico.Exportar(nome, _pasta.Em("saida.proteu"));
-            PacoteAvatar pacote = PacoteAvatar.Ler(_pasta.Em("saida.proteu"));
+            servico.Exportar(nome, _pasta.Em(nome + ".proteu"));
+            PacoteAvatar pacote = PacoteAvatar.Ler(_pasta.Em(nome + ".proteu"));
             pacote.Experimentar();
             Assert.Equal(nome, pacote.Nome);
         });
@@ -99,6 +100,40 @@ public sealed class AvataresServiceTests : IDisposable
         string livre = _servico.NomeLivre(comprido);
         Assert.Equal(PacoteAvatar.NomeMaximo, livre.Length);
         Assert.EndsWith("a 2", livre);
+    }
+
+    [Theory]
+    [InlineData("Meu avatar.proteu", "Meu avatar")]
+    [InlineData("v1.2 final.PROTEU", "v1 2 final")]
+    [InlineData("sem extensão", "sem extensão")]
+    [InlineData("#!.proteu", "ana")]
+    [InlineData(".proteu", "ana")]
+    public void Nome_do_arquivo_exportado_vira_o_do_avatar(string arquivo, string nome)
+    {
+        _servico.Guardar(Pacote(), "ana");
+
+        _servico.Exportar("ana", _pasta.Em(arquivo));
+
+        Assert.Equal(nome, PacoteAvatar.Ler(_pasta.Em(arquivo)).Nome);
+        Assert.Equal(["ana"], _servico.Importados());
+    }
+
+    [Fact]
+    public void Renomear_ou_guardar_sem_permissao_nao_passa_por_cima_de_outro()
+    {
+        _servico.Guardar(Pacote(), "ana");
+        _servico.Guardar(Pacote(), "bia");
+
+        Assert.False(_servico.Renomear("ana", "BIA"));
+        Assert.False(_servico.Renomear("ana", ColecaoAvatares.Padrao));
+        Assert.False(_servico.Renomear("ninguém", "caio"));
+        Assert.Throws<ArgumentException>(() => _servico.Renomear("ana", "..\\fora"));
+        Assert.Throws<AvatarInvalidoException>(() => _servico.Guardar(Pacote(), "bia", substituir: false));
+
+        Assert.Equal(["ana", "bia"], _servico.Importados());
+        Assert.Equal(2, Directory.GetFiles(_pasta.Em("dados", "Avatares")).Length);
+        Assert.True(_servico.Renomear("ana", "ANA"));
+        Assert.Equal(["ANA", "bia"], _servico.Importados());
     }
 
     [Theory]

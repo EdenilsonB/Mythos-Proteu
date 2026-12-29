@@ -1,0 +1,15 @@
+<Window x:Class="Mythos.Proteu.App.Views.RenomearWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Style="{StaticResource Janela}" Title="Renomear o avatar" Width="400" SizeToContent="Height" ResizeMode="NoResize"
+        ShowInTaskbar="False" WindowStartupLocation="CenterOwner" FocusManager.FocusedElement="{Binding ElementName=Campo}">
+  <StackPanel Margin="20">
+    <TextBlock Text="Nome" Style="{StaticResource TextoRotuloCampo}"/>
+    <TextBox x:Name="Campo" TextChanged="AoDigitar" AutomationProperties.Name="Nome do avatar"/>
+    <ContentControl x:Name="Recusa" Style="{StaticResource TextoAviso}" Margin="0,8,0,0"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+      <Button Content="Cancelar" Style="{StaticResource Botao}" IsCancel="True" Margin="0,0,8,0"/>
+      <Button Content="Renomear" Style="{StaticResource BotaoPrimario}" IsDefault="True" Click="AoConfirmar"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -374,6 +374,29 @@ public sealed class PrincipalViewModelTests : IDisposable
     }
 
     [Fact]
+    public void Renomear_o_avatar_guarda_o_nome_novo_sem_preparar_de_novo()
+    {
+        _avatares.Guardar(PacoteAvatar.Ler(AvataresTeste.Empacotar("ana", AvataresTeste.Desenhar(Colors.Blue, [1, 1, 1, 1]))), "ana");
+        _configuracoes.Gravar(new ConfiguracaoProteu(Avatar: true, AvatarEscolhido: "ana"));
+        ConcurrentQueue<uint> vistos = [];
+        _transmissao.QuadroDesenhado += quadro => vistos.Enqueue(quadro[AvataresTeste.PontoCorpo]);
+        PrincipalViewModel tela = Abrir();
+        Ate(() => vistos.Contains(Azul) && tela.Avatares.Disponiveis.All(avatar => avatar.Miniatura is not null));
+        vistos.Clear();
+        int desenhos = 0;
+        tela.Avatares.Preparado += _ => desenhos++;
+        _dialogos.Digitados.Enqueue("Zeca");
+
+        _tela.Fazer(() => tela.Avatares.RenomearCommand.Execute(null));
+
+        Assert.Equal("Zeca", _configuracoes.Ler().AvatarEscolhido);
+        Ate(() => vistos.Count > 5);
+        Assert.All(vistos, cor => Assert.Equal(Azul, cor));
+        Assert.Equal(0, desenhos);
+        Assert.Equal("Zeca", Abrir().Avatares.Escolhido.Nome);
+    }
+
+    [Fact]
     public void Trocar_o_fundo_com_a_camera_ligada_so_muda_a_imagem()
     {
         string vermelho = _fundos.Adicionar(_pasta.Gravar(ImagensTeste.Lisa(32, 18, Colors.Red)));

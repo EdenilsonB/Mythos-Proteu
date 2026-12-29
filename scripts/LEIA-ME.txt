@@ -36,6 +36,7 @@ O Proteu vem com três avatares. Para usar um que alguém te mandou, guarde o
 arquivo dele, que termina em .proteu, clique em "Importar..." e escolha o
 arquivo. O avatar fica na lista, mesmo depois de atualizar o programa.
 "Exportar..." grava o avatar escolhido num arquivo, para guardar ou enviar.
+Para mudar o nome de um avatar importado, clique em "..." e em "Renomear...".
 
 
 MICROFONE

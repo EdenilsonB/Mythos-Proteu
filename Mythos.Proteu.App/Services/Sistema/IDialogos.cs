@@ -12,5 +12,9 @@ public interface IDialogos
     /// <returns>Null se o usuário cancelou.</returns>
     string? EscolherDestinoAvatar(string nome);
 
+    /// <param name="recusar">Diz por que o nome não serve; null se servir. Até lá, o diálogo continua aberto.</param>
+    /// <returns>Null se o usuário cancelou.</returns>
+    string? PedirNome(string atual, Func<string, string?> recusar);
+
     bool Confirmar(string titulo, string mensagem, string acao);
 }

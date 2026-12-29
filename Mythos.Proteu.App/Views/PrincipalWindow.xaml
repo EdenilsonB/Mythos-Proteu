@@ -66,10 +66,16 @@
                 <Button Style="{StaticResource Botao}" Content="Exportar..." FontSize="12" Padding="10,4" Margin="6,0,0,0"
                         ToolTip="Gravar o avatar escolhido num arquivo" AutomationProperties.Name="Exportar o avatar"
                         Command="{Binding ExportarCommand}"/>
-                <Button Style="{StaticResource Botao}" Content="Remover" FontSize="12" Padding="10,4" Margin="6,0,0,0"
-                        ToolTip="Remover o avatar escolhido, que foi importado" AutomationProperties.Name="Remover o avatar"
-                        Command="{Binding RemoverCommand}"
-                        Visibility="{Binding PodeRemover, Converter={StaticResource Conv.Visivel}}"/>
+                <Button Style="{StaticResource Botao}" Content="..." FontSize="12" Padding="10,4" Margin="6,0,0,0"
+                        ToolTip="Renomear ou remover o avatar escolhido" AutomationProperties.Name="Mais opções do avatar"
+                        Click="AoAbrirOpcoes" Visibility="{Binding PodeMudar, Converter={StaticResource Conv.Visivel}}">
+                  <Button.ContextMenu>
+                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                      <MenuItem Header="Renomear..." Command="{Binding RenomearCommand}"/>
+                      <MenuItem Header="Remover" Command="{Binding RemoverCommand}"/>
+                    </ContextMenu>
+                  </Button.ContextMenu>
+                </Button>
               </StackPanel>
               <ComboBox ItemsSource="{Binding Disponiveis}" SelectedItem="{Binding Escolhido}" Padding="6,2,30,2" MaxDropDownHeight="270"
                         ItemTemplate="{StaticResource ItemAvatar}" ItemContainerStyle="{StaticResource OpcaoAvatar}"

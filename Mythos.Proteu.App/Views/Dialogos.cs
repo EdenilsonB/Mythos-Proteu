@@ -42,6 +42,12 @@ public sealed class Dialogos(Window dona) : IDialogos
         return dialogo.ShowDialog(dona) == true ? dialogo.FileName : null;
     }
 
+    public string? PedirNome(string atual, Func<string, string?> recusar)
+    {
+        RenomearWindow janela = new(atual, recusar) { Owner = dona };
+        return janela.ShowDialog() == true ? janela.Nome : null;
+    }
+
     public bool Confirmar(string titulo, string mensagem, string acao)
     {
         return new ConfirmacaoWindow(titulo, mensagem, acao) { Owner = dona }.ShowDialog() == true;
