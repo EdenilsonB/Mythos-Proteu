@@ -30,6 +30,14 @@ USAR
 4. Fechar a janela do Proteu desliga a câmera.
 
 
+SEU AVATAR
+
+O Proteu vem com três avatares. Para usar um que alguém te mandou, guarde o
+arquivo dele, que termina em .proteu, clique em "Importar..." e escolha o
+arquivo. O avatar fica na lista, mesmo depois de atualizar o programa.
+"Exportar..." grava o avatar escolhido num arquivo, para guardar ou enviar.
+
+
 MICROFONE
 
 O Proteu só mede o volume e o tom da voz, no seu computador, para mexer a boca.
@@ -43,5 +51,5 @@ ATUALIZAR E REMOVER
   aparecer o botão "Atualizar", clique nele.
 - Para remover: no Proteu, clique em "Remover", que tira a câmera do Windows.
   Depois feche o programa e apague a pasta dele.
-- Suas escolhas e os fundos ficam em %APPDATA%\Mythos\Proteu. Apague essa pasta
-  também, se não for usar mais.
+- Suas escolhas, os fundos e os avatares importados ficam em
+  %APPDATA%\Mythos\Proteu. Apague essa pasta também, se não for usar mais.
